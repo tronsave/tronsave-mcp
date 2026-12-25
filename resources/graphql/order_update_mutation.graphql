@@ -1,0 +1,10 @@
+
+mutation OrderUpdate($orderId: MObjectId!, $receiver: TronAddress, $newPrice: Float) {
+  orders {
+    update(orderId: $orderId, receiver: $receiver, newPrice: $newPrice) {
+      code
+      success
+      message
+    }
+  }
+}

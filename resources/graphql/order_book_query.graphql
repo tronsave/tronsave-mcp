@@ -1,0 +1,20 @@
+
+query OrderBook(
+  $address: TronAddress
+  $resourceType: EResourceType!
+  $minDelegateAmount: Float
+  $durationSec: Float
+) {
+  market {
+    orderBook(
+      address: $address
+      resourceType: $resourceType
+      minDelegateAmount: $minDelegateAmount
+      durationSec: $durationSec
+    ) {
+      min
+      max
+      value
+    }
+  }
+}

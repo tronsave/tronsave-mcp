@@ -1,0 +1,8 @@
+
+query getResourceAccount($address: TronAddress) {
+  user(address: $address) {
+    internalAcc {
+      apiKey
+    }
+  }
+}

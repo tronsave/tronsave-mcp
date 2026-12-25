@@ -1,0 +1,24 @@
+
+query AutoBuySettings($offset: Int, $limit: Int, $filterBy: [EAutoBuySettingFilter]) {
+  user {
+    autoBuySettings(offset: $offset, limit: $limit, filterBy: $filterBy) {
+      id
+      requester
+      receiver
+      isEnergy
+      resourceAmount
+      durationSec
+      unitPrice
+      isActive
+      thresholdResourceAmount
+      limitBudgetInSun
+      limitInOrderCount
+      totalBoughtInSun
+      totalBoughtInOrderCount
+      startActiveAt
+      endActiveAt
+      createdAt
+      updatedAt
+    }
+  }
+}

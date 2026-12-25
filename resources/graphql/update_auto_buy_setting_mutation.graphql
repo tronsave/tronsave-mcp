@@ -1,0 +1,11 @@
+
+mutation UpdateAutoBuySetting($id: MObjectId!, $isActive: Boolean, $buyInfo: AutoBuyInfoInput, $options: AutoBuyOptionInput) {
+  users {
+    updateAutoBuySetting(id: $id, isActive: $isActive, buyInfo: $buyInfo, options: $options) {
+      code
+      success
+      message
+      data { id isActive unitPrice resourceAmount thresholdResourceAmount }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+
+query AccountResources($address: TronAddress) {
+  user(address: $address) {
+    address
+    balance
+    resourcesV2 {
+      energyDelegatable
+      energyStakeLimit
+      energyUnFreezable
+      energyRecoverRate
+      bandwidthDelegatable
+      bandwidthStakeLimit
+      bandwidthUnFreezable
+      bandwidthRecoverRate
+    }
+  }
+}

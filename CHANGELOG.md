@@ -1,5 +1,70 @@
 # Changelog
 
+## 1.7.2 — 2026-12-25
+
+- Wallet login: the promise that a signature over the decimal timestamp works was wrong. TronSave checks only the
+  `message`, and any other text silently logged in as a random address. `tronsave_login` accepts `walletAddress` and
+  fails with `SIGNATURE_ADDRESS_MISMATCH` when somebody else, or something else, was signed.
+- A signature that TronSave does not accept fails the login with `UPSTREAM_UNAUTHORIZED` instead of a warning.
+- A wallet login expires together with its signature.
+- An API key that could not be checked, because TronSave was busy or unreachable, is no longer reported as invalid.
+
+## 1.7.1 — 2026-12-25
+
+- A write that may have been applied is never reported as `retryable: true`. This now covers 5xx answers, answers
+  without data and an open circuit, besides timeouts and lost connections.
+- A write that TronSave accepted with an answer the server does not understand fails with `WRITE_RESPONSE_UNEXPECTED`
+  (outcome unknown) instead of a validation error. The same goes for a REST order without an order id.
+- A REST write answered with `error: true` is reported as an error.
+
+## 1.7.0 — 2026-12-25
+
+Clients that use MCP versions up to 2025-11-25 get the same answers as before, unless they exceed one of the new limits:
+32 messages in a batch, 3,000 `initialize` requests a minute per address, 4,096 open streams (1,024 per address), 64 unread answers on a
+`/sse` stream, 10 minutes until a new session is first used, 30 seconds for the body of a TronSave answer, and 8 KB of
+OAuth client metadata or `state`.
+
+### Added
+- MCP 2026-07-28, on the same endpoints: requests without `initialize` or sessions, `server/discover`, cache hints,
+  `subscriptions/listen`, prompt argument completion and trace context. `tronsave_login` returns a `sessionId` that these
+  clients pass to later calls.
+- Discovery documents: AI Catalog, MCP Server Cards at `/mcp/server-card` and `/testnet/mcp/server-card`, API catalog
+  (RFC 9727), Agent Skills index and `security.txt`. `SKILL.md` is also served over MCP as a skill.
+- OAuth: clients may use the address of their metadata document as `client_id` instead of registering, and
+  authorization answers name the server in `iss` (RFC 9207).
+- `MCP_HEALTH_PORT`: a separate port with `/health` (JSON), `/ready` and `/metrics` for monitoring. Off unless set.
+
+### Changed
+- The container runs with a read-only file system, no capabilities and a limit on processes; base images are pinned by
+  digest. The Compose file publishes its port on loopback only: put a reverse proxy in front.
+- Answers that differed from 1.5.2 are the same again: the `X-Powered-By` header, `initialize` while Redis is unreachable,
+  and an empty GraphQL answer from upstream.
+- `/readyz` and the health check fail when Redis is full or read-only, not only when it is unreachable.
+
+### Security
+- One client can no longer exhaust the server: limits on the messages of a batch (32) and how many run at once, on unread
+  answers and open legacy streams, on connections, and on new sessions, which expire after 10 minutes if never used.
+- A login made with `tronsave_login` works only on the network where it was made.
+- Using a refresh token that was already exchanged revokes every token of that sign-in, and so does revoking one of them.
+- The sign-in page shows the scheme of a redirect address that is not `https`, and registration refuses `file:` and `blob:`.
+- Rate limits read the client address correctly when a proxy sends more than one `X-Forwarded-For` header.
+- A server without `PUBLIC_BASE_URL` refuses web pages of other sites (`Origin`), against DNS rebinding.
+- Stopping the server waits for calls that are still running, so a deployment does not cut off an order.
+
+## 1.6.0 — 2026-12-25
+
+The server is rewritten in Rust. Endpoints, tools, schemas, messages, OAuth, environment variables, metrics and Redis
+data are the same as in 1.5.2, so clients, existing sessions and tokens keep working and no configuration changes.
+
+### Changed
+- Much faster and smaller: one binary instead of Node.js, starts in under 0.1 s, about 14 MB of memory when idle.
+- Runs with `cargo run --release` or Docker; stdio is `tronsave-mcp stdio`. The npm package layout is gone.
+- The container has no shell; its health check is `tronsave-mcp healthcheck`.
+
+### Fixed
+- A stalled Redis fails the request after 5 seconds instead of holding it.
+- The stdio server finishes the running request when its input closes.
+
 ## 1.5.2 — 2026-11-13
 
 ### Fixed

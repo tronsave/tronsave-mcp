@@ -1,8 +1,8 @@
 # TronSave MCP Server
 
-![MCP](https://img.shields.io/badge/MCP-2025--11--25-blue)
+![MCP](https://img.shields.io/badge/MCP-2026--07--28-blue)
 ![Transport](https://img.shields.io/badge/Transport-Streamable%20HTTP-green)
-![Node](https://img.shields.io/badge/Node-%E2%89%A522-339933)
+![Rust](https://img.shields.io/badge/Rust-%E2%89%A51.90-dea584)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
 An agent-native [Model Context Protocol](https://modelcontextprotocol.io) server for [TronSave](https://tronsave.io): AI agents can quote, buy and manage TRON **ENERGY / BANDWIDTH** and TronSave accounts through 53 typed tools.
@@ -11,6 +11,7 @@ An agent-native [Model Context Protocol](https://modelcontextprotocol.io) server
 |---|---|
 | Mainnet endpoint | `https://mcp.tronsave.io/mcp` |
 | Testnet (Nile) endpoint | `https://mcp.tronsave.io/testnet/mcp` |
+| Protocol | MCP `2026-07-28`, and `2024-10-07` … `2025-11-25` for older clients |
 | Transport | Streamable HTTP (`POST`, JSON responses); legacy SSE at `/sse` |
 | Auth | none · OAuth 2.1 sign-in at `/oauth/mcp` (API key or TronLink) · `Authorization: ApiKey <key>` header · `tronsave_login` tool |
 
@@ -25,12 +26,13 @@ An agent-native [Model Context Protocol](https://modelcontextprotocol.io) server
 
 ## What makes it agent-native
 
-- **Self-describing.** `initialize` returns `instructions` (auth model, units, buy workflow, safety rules); every tool has an action-oriented description, strict `inputSchema`, an `outputSchema` and MCP annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`).
-- **No out-of-band setup.** Agents log in with a tool call; the login binds to the MCP connection automatically. Static clients can use an `Authorization: ApiKey` header instead. `tronsave_get_session_status` tells the agent what it can do right now.
+- **Self-describing.** `server/discover` and `initialize` return `instructions` (auth model, units, buy workflow, safety rules); every tool has an action-oriented description, strict `inputSchema`, an `outputSchema` and MCP annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`).
+- **No out-of-band setup.** Agents log in with a tool call. The connection remembers it, or, since MCP 2026-07-28, the agent passes the returned `sessionId` along. Static clients can use an `Authorization: ApiKey` header instead. `tronsave_get_session_status` tells the agent what it can do right now.
 - **Actionable errors.** Failures are `isError` results with `{"error":{"code","message","retryable","hint"}}`; the hint names the next tool to call.
 - **Safe writes.** Writes are never retried automatically (no duplicate orders); a timeout on a write is reported as "outcome unknown — verify first". Successful writes are never turned into errors by response-schema drift.
 - **Secrets stay out of the model.** API keys are masked in tool output and never logged; signing always happens in the user's wallet.
-- **Resources & prompts.** `tronsave://guide/agent` resource and `buy_resource` / `account_overview` prompts.
+- **Found before connecting.** AI Catalog at `/.well-known/ai-catalog.json`, an MCP Server Card at `/mcp/server-card`, an API catalog (RFC 9727), an Agent Skills index and `/llms.txt`.
+- **Resources, skill & prompts.** `tronsave://guide/agent` and `skill://tronsave-mcp/SKILL.md` resources, and `buy_resource` / `account_overview` prompts.
 
 ## Tools at a glance
 
@@ -78,12 +80,11 @@ Apps that support OAuth (Claude, ChatGPT, Cursor, VS Code) can use `https://mcp.
 
 ## Run it yourself
 
-Requirements: Node.js ≥ 22, Redis ≥ 6.2.
+Requirements: Rust ≥ 1.90 with a C compiler (or Docker), Redis ≥ 6.2.
 
 ```bash
-npm ci
 cp .env.example .env
-npm run dev                          # or: npm run build && npm start
+cargo run --release
 # or with Docker (point REDIS_URL in .env at your Redis)
 docker compose up --build
 ```
@@ -100,10 +101,12 @@ docker compose up --build
 | `REST_RETRIES` | `2` | Retries for idempotent reads only |
 | `READINESS_UPSTREAM_TIMEOUT_MS` | `2000` | Upstream probe in `/readyz` |
 | `LOG_LEVEL` | `info` | `debug` adds redacted tool input/output bodies |
-| `MCP_SERVER_NAME` / `MCP_SERVER_VERSION` | `TronSave MCP Server` / `1.5.2` | Reported in `initialize` |
+| `MCP_SERVER_NAME` / `MCP_SERVER_VERSION` | `TronSave MCP Server` / `1.7.2` | Reported in `initialize` |
 | `PUBLIC_BASE_URL` | unset | Public origin, e.g. `https://mcp.tronsave.io`. Enables the OAuth authorization server and `/oauth/mcp` |
 | `OAUTH_ACCESS_TOKEN_TTL_SECONDS` / `OAUTH_REFRESH_TOKEN_TTL_SECONDS` | `3600` / `2592000` | OAuth token lifetimes (wallet sign-ins are capped at `SIGNATURE_MAX_AGE_SECONDS`) |
 | `TRUST_PROXY` | `1` | Reverse-proxy hops in front of the server (client IP for OAuth rate limits) |
+| `MCP_HEALTH_PORT` | — | Extra port with `/health` (JSON), `/ready` and `/metrics` for monitoring. No authentication: keep it off the internet |
+| `MCP_HEALTH_HOST` | `127.0.0.1` | Address of that port. In a container use `0.0.0.0` and publish the port on loopback only |
 | `METRICS_TOKEN` | — | When set, `/metrics` requires `Authorization: Bearer <token>` (set it whenever `/metrics` is public) |
 | `TRONSAVE_NETWORK` | `mainnet` | stdio only: `mainnet` or `testnet` (HTTP takes the network from the URL) |
 | `TRONSAVE_API_KEY` | — | stdio only: sent as `Authorization: ApiKey <key>`; unset = public tools until `tronsave_login` |
@@ -112,11 +115,11 @@ HTTP endpoints: `POST|DELETE /mcp`, `POST|DELETE /testnet/mcp`, with `PUBLIC_BAS
 
 ### Local stdio server
 
-`npm ci && npm run start:stdio` (or `node dist/stdio.js`; `npm ci` builds `dist/` through `prepare`) serves the same 53 tools over stdio for one
-local client, without Redis (`REDIS_URL` defaults to `memory`; logs go to stderr). For example in a client config:
+`tronsave-mcp stdio` serves the same 53 tools over stdio for one local client, without Redis (`REDIS_URL` defaults to
+`memory`; logs go to stderr). Install the binary with `cargo install --path .`, then for example in a client config:
 
 ```json
-{ "mcpServers": { "tronsave": { "command": "node", "args": ["/path/to/tronsave-mcp/dist/stdio.js"],
+{ "mcpServers": { "tronsave": { "command": "tronsave-mcp", "args": ["stdio"],
   "env": { "TRONSAVE_NETWORK": "mainnet", "TRONSAVE_API_KEY": "<optional>" } } } }
 ```
 
@@ -124,41 +127,53 @@ The hosted endpoint needs no install and is the recommended way to connect; stdi
 
 ### Scaling
 
-The Streamable HTTP endpoint is stateless per request: session continuity (transport marker + login) lives in Redis, so any number of replicas can serve the same client without sticky sessions, and restarts are transparent. Only the legacy SSE endpoint needs sticky routing.
+The Streamable HTTP endpoint is stateless per request: what a session needs (marker and login) lives in Redis, so any number of replicas can serve the same client without sticky sessions, and restarts are transparent. Only the legacy SSE endpoint needs sticky routing.
 
 ## Development
 
 ```bash
-npm run typecheck
-npm test              # unit + HTTP session-flow tests (in-memory Redis stub)
-npm run test:cov      # with coverage gate
-npm run docs:tools    # regenerate docs/TOOLS.md and docs/AGENT_GUIDE.md after changing tools
-BASE=http://127.0.0.1:3000/mcp npm run smoke   # end-to-end check against a running server (throwaway wallet)
+cargo fmt && cargo clippy --all-targets
+cargo test                 # unit tests, recorded requests, argument validation, transports, upstream failures
+cargo run -- docs          # regenerate docs/TOOLS.md and docs/AGENT_GUIDE.md after changing tools
+BASE=http://127.0.0.1:3000/mcp cargo run --example smoke   # check a running server (throwaway wallet)
 ```
+
+`examples/nile_e2e.rs` runs every tool family against TronSave testnet with a real Nile wallet; its header explains how.
 
 Project layout:
 
 ```txt
+resources/               tool catalog (names, descriptions, schemas), GraphQL documents, agent guide, sign-in page
 src/
-├── app/                 composition root + shutdown registry
-├── clients/ infra/http  GraphQL/REST clients on a shared retry + circuit-breaker HttpClient
-├── config/              env + constants (network endpoints)
-├── handlers/            Express app, Streamable HTTP + legacy SSE, request auth context
-├── mcp/agentGuide.ts    server instructions, guide resource, prompts
-├── services/            auth (headers/sessions), sessions, signature verification, Redis
-├── tools/               definitions (schemas + descriptions), handlers, adapters, docs renderer
-├── tools.ts             registration: auth gate, error envelope, metrics, logging
-└── utils/               errors, responses, logging, redaction, metrics
+├── main.rs              subcommands: http (default), stdio, healthcheck, docs
+├── app.rs config.rs     composition root, typed environment
+├── http/                routing, Streamable HTTP, legacy SSE, discovery documents, body parsing, rate limits
+├── mcp.rs modern.rs     MCP up to 2025-11-25; MCP 2026-07-28 without sessions
+├── stdio.rs             stdio transport
+├── skill.rs             SKILL.md as an Agent Skill
+├── auth.rs signature.rs session.rs   header and session login, wallet signatures
+├── oauth/               OAuth 2.1 authorization server and sign-in page
+├── tools/               tool handlers, by domain
+├── catalog.rs schema.rs tools/list rendering, argument validation
+├── upstream.rs          GraphQL/REST client: retries for reads, timeouts, circuit breaker
+├── health.rs            health listener for monitoring
+├── store.rs             Redis or in-memory storage
+└── log.rs metrics.rs    redacted logs, Prometheus metrics
 ```
 
-Adding a tool: add the name in `src/tools/toolNames.ts`, the schemas in `definitions/*/schema.ts`, the definition (description, `auth.mode`, annotations) and a handler, update `tests/tools/toolsCount.test.ts`, then run `npm run docs:tools`.
+Adding a tool: describe it in `resources/tools.json`, add a handler in `src/tools/` and its name in the dispatcher in
+`src/tools/mod.rs`, update the tool count in the tests, then run `cargo run -- docs` and
+`UPDATE_REPLAY=1 cargo test --test replay`, and review the diff.
 
-Releasing: bump `package.json`, `server.json` and the CHANGELOG, merge, then run `npm run publish:public` from a clean checkout. It appends the release as one snapshot commit (no private history) to https://github.com/tronsave/tronsave-mcp, tags `vX.Y.Z` and creates the GitHub release; then `mcp-publisher publish` updates the MCP Registry.
+Releasing: bump `Cargo.toml`, `server.json`, `.cursor-plugin/plugin.json` and the CHANGELOG, merge, then run
+`scripts/publish-public.sh` from a clean checkout. It appends the release as one snapshot commit (no private history) to
+https://github.com/tronsave/tronsave-mcp, tags `vX.Y.Z` and creates the GitHub release; then `mcp-publisher publish`
+updates the MCP Registry.
 
 ## Security
 
 - Never send private keys or seed phrases to the server or the agent; all signing is client-side.
-- `mcp-session-id` values of logged-in sessions are bearer credentials until they expire or `DELETE /mcp` / `tronsave_logout` is called.
+- The `sessionId` of a login (`mcp-session-id` for older clients) is a bearer credential until it expires or `DELETE /mcp` / `tronsave_logout` is called.
 - Run Redis on a private network with auth/TLS; it holds session credentials.
 - Logs redact keys, signatures and session ids; tool bodies are only logged at `debug` and never for `tronsave_generate_api_key`.
 

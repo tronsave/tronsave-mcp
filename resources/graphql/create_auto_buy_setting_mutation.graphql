@@ -1,0 +1,10 @@
+
+mutation CreateAutoBuySetting($buyInfo: AutoBuyInfoInput!, $options: AutoBuyOptionInput!) {
+  users {
+    createAutoBuySetting(buyInfo: $buyInfo, options: $options) {
+      code
+      success
+      message
+    }
+  }
+}

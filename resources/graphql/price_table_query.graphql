@@ -1,0 +1,10 @@
+
+query ResourcePriceTable($address: TronAddress, $resourceType: EResourceType!) {
+  market {
+    resourcePriceTable(address: $address, resourceType: $resourceType) {
+      durations
+      amounts
+      prices
+    }
+  }
+}

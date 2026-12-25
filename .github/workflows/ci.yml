@@ -1,38 +1,53 @@
 name: ci
 
 on:
-  push:
-    branches: ["**"]
   pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [22.x, 24.x]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          node-version: ${{ matrix.node-version }}
-          cache: npm
+          persist-credentials: false
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - name: Generated docs are current
+        run: cargo run --locked -- docs && git diff --exit-code docs
+      - run: cargo install --locked cargo-audit@0.23.0 && cargo audit --deny warnings
+      - name: Deployment files
+        # The public mirror has no deploy directory.
+        run: if [ -d deploy ]; then deploy/check.sh; fi
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Test (with coverage gate)
-        run: npm run test:cov
-
-      - name: Build
-        run: npm run build
-
-      - name: Docker build
-        if: matrix.node-version == '22.x'
-        run: docker build -t tronsave-mcp-ci .
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: docker build -t tronsave-mcp-ci .
+      - name: The container starts, answers and stops cleanly
+        run: |
+          docker run -d --name ci --read-only --cap-drop ALL -e REDIS_URL=memory -p 127.0.0.1:3000:3000 tronsave-mcp-ci
+          curl -fsS --max-time 5 --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:3000/healthz
+          docker exec ci tronsave-mcp healthcheck
+          docker stop ci
+          test "$(docker inspect --format '{{.State.ExitCode}}' ci)" = 0

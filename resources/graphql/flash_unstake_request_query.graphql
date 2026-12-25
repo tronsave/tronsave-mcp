@@ -1,0 +1,19 @@
+
+query MyFlashUnstakeRequest {
+  user {
+    flashUnstakeRequest {
+      id
+      receiver
+      state
+      payoutState
+      unstakeAmount
+      extraFee
+      payoutAmount
+      netReceiveAmount
+      estimateCompletionTime
+      amountReleased
+      createdAt
+      confirmedAt
+    }
+  }
+}

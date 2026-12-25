@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (Sprint 1)
+Accepted (Sprint 1); implementation replaced by ADR 009 (`src/app.rs`)
 
 ## Context
 

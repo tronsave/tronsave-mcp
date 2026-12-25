@@ -1,0 +1,34 @@
+
+query ExtendableDelegates(
+  $requester: String
+  $receiver: TronAddress!
+  $resourceType: EResourceType!
+  $suggestData: ExtendAndBuySuggestInput
+) {
+  market {
+    extendableDelegates(
+      requester: $requester
+      receiver: $receiver
+      resourceType: $resourceType
+      suggestData: $suggestData
+    ) {
+      maxExtendAmount
+      minExtendRequired
+      totalAvailableExtraBuyAmount
+      overBuyAmount
+      overBuyPrice
+      overBuyAmountAvailable
+      overBuyAmountMaxAvailable
+      data {
+        amount
+        isExtendable
+        extendPrice
+        reclaimTime
+        minTimeExtendTo
+        availableExtendAt
+        reason
+        availableResource
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+
+query getResourceAccount($address: TronAddress) {
+  user(address: $address) {
+    caller
+    address
+    balance
+    info {
+        createdBotCount
+        contacts {
+            type
+            contactId
+            isActive
+            isVerify
+            username
+        }
+        whitelistLevel
+        userRefCode
+        sponsor
+        pendingRefCode
+        totalRef
+        totalPendingRef
+        totalRefBonus
+        remainRefBonus
+        rank
+    }
+    internalAcc {
+        depositAddress
+        balance
+        apiKey
+    }
+  }
+}

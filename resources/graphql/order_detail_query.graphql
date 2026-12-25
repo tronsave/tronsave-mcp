@@ -1,0 +1,56 @@
+
+query OrderDetail($id: MObjectId) {
+  order(id: $id) {
+    ... on NormalOrder {
+      
+id
+requester { address }
+receiver { address }
+resourceType
+resourceAmount
+remainAmount
+durationSec
+isOwner
+isMatching
+apy
+unitPrice
+createdAt
+typeOrder
+
+    }
+    ... on FastOrder {
+      
+id
+requester { address }
+receiver { address }
+resourceType
+resourceAmount
+remainAmount
+durationSec
+isOwner
+isMatching
+apy
+unitPrice
+createdAt
+typeOrder
+
+    }
+    ... on ExtendOrder {
+      
+id
+requester { address }
+receiver { address }
+resourceType
+resourceAmount
+remainAmount
+durationSec
+isOwner
+isMatching
+apy
+unitPrice
+createdAt
+typeOrder
+
+    }
+  }
+}

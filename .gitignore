@@ -1,24 +1,18 @@
-node_modules/
-dist/
+target/
 
 .env
 .env.*
+*.env
 !.env.example
 
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
 .DS_Store
-
-.cache/
-.turbo/
-.tsbuildinfo
-
-coverage/
 
 *.pem
 
 .cursor/
 testnet-e2e-report.json
+
+# Release archives, and what the TypeScript version (up to 1.5.2) left behind
+node_modules/
+dist/
+coverage/

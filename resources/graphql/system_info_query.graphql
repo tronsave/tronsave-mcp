@@ -1,0 +1,20 @@
+
+query SystemInfo {
+  system {
+    lastBlock { number timestamp }
+    systemDepositAddress
+    maxDelegateLockPeriod
+    minBuyEnergyAmount
+    minBuyBandwidthAmount
+    burningEnergyRate
+    burningBandwidthRate
+    dynamicBuyEnergyPrice
+    dynamicLowestEnergyPrice
+    dynamicBuyBandwidthPrice
+    dynamicLowestBandwidthPrice
+    freezeEnergyRate
+    freezeBandwidthRate
+    maxProfitShare
+    usdtTransferEnergyValue { value rawValue }
+  }
+}

@@ -1,0 +1,22 @@
+
+query TelegramNotify {
+  user {
+    telegramNotifySetting {
+      telegramId
+      sellerFilter {
+        isEnabled
+        onlySendUnlockOrders
+        remainAmount { isEnabled from to }
+        duration { isEnabled from to }
+        price { isEnabled from to }
+        apy { isEnabled from to }
+      }
+      buyerFilter {
+        isEnabled
+        reclaimAlertTime { isEnabled value }
+        lowResourceAlertEnergy { isEnabled value }
+        lowResourceAlertBandwidth { isEnabled value }
+      }
+    }
+  }
+}

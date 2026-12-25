@@ -1,19 +1,16 @@
 ---
 name: tronsave-mcp
-description: |
-  Operate TronSave through its MCP server: quote and buy TRON ENERGY/BANDWIDTH, manage orders,
-  auto-sell settings, API keys and the TronSave internal balance. Use when the user wants to rent
-  energy/bandwidth, check TronSave prices, balances or orders, or manage a TronSave account.
+description: Operate TronSave through its MCP server - quote and buy TRON ENERGY/BANDWIDTH, manage orders, auto-sell settings, API keys and the TronSave internal balance. Use when the user wants to rent energy/bandwidth, check TronSave prices, balances or orders, or manage a TronSave account.
 metadata:
   author: TronSave
-  version: "2.0"
+  version: "2.1"
   mcp-server: https://mcp.tronsave.io/mcp
   mcp-server-testnet: https://mcp.tronsave.io/testnet/mcp
 ---
 
 # TronSave MCP skill
 
-The server also sends these rules in `initialize.instructions`; this file is for frameworks that load skills or system prompts. Tool contracts: `docs/TOOLS.md`.
+The server also sends these rules as its MCP instructions; this file is for frameworks that load skills or system prompts. Tool contracts: `docs/TOOLS.md`.
 
 ## Ground rules
 
@@ -33,7 +30,9 @@ Call `tronsave_get_session_status` when unsure. It returns `authMode` (`none` | 
 | Internal balance, deposit address, extend request, internal-balance buy | `tronsave_login {apiKey}` (ask the user for their TronSave API key) — skip if the client already sends an `Authorization: ApiKey` header |
 | Profile, order update/cancel/manual sell, auto-sell, API-key management | wallet login: `tronsave_get_sign_message` → user signs `message` in their wallet → `tronsave_login {signature: "<signature>_<timestamp>"}` |
 
-On `SESSION_REQUIRED`, `API_KEY_SESSION_REQUIRED` or `INVALID_SESSION_TYPE`: perform the login named in `hint`, then resume. On `SIGNATURE_EXPIRED`: get a new sign message. Never pass session ids as tool arguments.
+On `SESSION_REQUIRED`, `API_KEY_SESSION_REQUIRED` or `INVALID_SESSION_TYPE`: perform the login named in `hint`, then resume. On `SIGNATURE_EXPIRED`: get a new sign message.
+
+If the tools have a `sessionId` argument, pass the `sessionId` that `tronsave_login` returned on every later call that needs the login; it is a secret. If they have none, the connection remembers the login.
 
 ## Workflows
 

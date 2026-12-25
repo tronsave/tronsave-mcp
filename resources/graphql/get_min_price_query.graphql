@@ -1,0 +1,16 @@
+
+query EstimateMinPrice(
+  $address: TronAddress
+  $resourceType: EResourceType!
+  $buyAmount: Float!
+  $durationSec: Float!
+) {
+  market {
+    estimateMinPrice(
+      address: $address
+      resourceType: $resourceType
+      buyAmount: $buyAmount
+      durationSec: $durationSec
+    )
+  }
+}

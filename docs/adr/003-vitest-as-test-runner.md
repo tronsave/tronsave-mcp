@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (Sprint 1)
+Superseded by ADR 009 (tests run with `cargo test`). Accepted in Sprint 1.
 
 ## Context
 

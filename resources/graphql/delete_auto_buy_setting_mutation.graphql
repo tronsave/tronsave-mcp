@@ -1,0 +1,10 @@
+
+mutation DeleteAutoBuySetting($id: MObjectId!) {
+  users {
+    deleteAutoBuySetting(id: $id) {
+      code
+      success
+      message
+    }
+  }
+}

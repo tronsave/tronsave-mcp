@@ -1,0 +1,4 @@
+
+mutation MarkNotificationRead($id: MObjectId!) {
+  users { markNotificationRead(id: $id) { code success message modifiedCount } }
+}

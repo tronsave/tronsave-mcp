@@ -1,0 +1,4 @@
+
+mutation UpdateTelegramNotify($data: UpdateTelegramNotifySettingInput!) {
+  users { updateTelegramNotifySetting(data: $data) { code success message } }
+}

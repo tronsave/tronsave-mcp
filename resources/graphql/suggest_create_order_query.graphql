@@ -1,0 +1,17 @@
+
+query SuggestCreateOrder($requester: String, $orderInfo: OrderInfoInput!, $options: OrderOptionsInput) {
+  market {
+    suggestCreateOrder(requester: $requester, orderInfo: $orderInfo, options: $options) {
+      suggestCreateType
+      readyToFill
+      payout
+      extendData { delegator isExtend extraAmount extendTo }
+      details {
+        totalPayout
+        extendAmount
+        extraBuyAmount
+        newBuyAmount
+      }
+    }
+  }
+}

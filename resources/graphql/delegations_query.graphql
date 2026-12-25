@@ -1,0 +1,30 @@
+
+query Delegations(
+  $offset: Int
+  $limit: Int
+  $timeFilterBy: ETimeFilter
+  $filterByTypeDelegate: EDelegateType
+  $filterByResourceType: EResourceType
+) {
+  user {
+    delegates(
+      offset: $offset
+      limit: $limit
+      timeFilterBy: $timeFilterBy
+      filterByTypeDelegate: $filterByTypeDelegate
+      filterByResourceType: $filterByResourceType
+    ) {
+      id
+      resourceType
+      resourceAmount
+      trxAmount
+      durationSec
+      unitPrice
+      typeDelegate
+      status
+      delegateAt
+      paidAmount
+      paidAt
+    }
+  }
+}

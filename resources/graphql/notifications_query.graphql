@@ -1,0 +1,10 @@
+
+query Notifications($offset: Int, $limit: Int, $unreadOnly: Boolean) {
+  user {
+    notifications(offset: $offset, limit: $limit, unreadOnly: $unreadOnly) {
+      total
+      data { id kind event type params isRead createdAt }
+    }
+    unreadNotificationCount { count }
+  }
+}

@@ -1,0 +1,13 @@
+
+query GetUserPermissions {
+  user {
+    autoSettings {
+      permitOperations {
+        type
+        id
+        permissionName
+        operations
+      }
+    }
+  }
+}

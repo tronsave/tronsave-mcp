@@ -1,0 +1,15 @@
+
+query EstimateFlashUnstake($requester: TronAddress!) {
+  market {
+    estimateFlashUnstakePayout(requester: $requester) {
+      totalStakedAmount
+      feePercentage
+      extraFee
+      delegateCount
+      payoutAmount
+      isOwnerPermissionTransfer
+      isValidMinUnstakeAmount
+      minUnstakeAmount
+    }
+  }
+}

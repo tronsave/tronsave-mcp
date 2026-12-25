@@ -1,0 +1,10 @@
+
+query InternalTxs($offset: Int, $limit: Int) {
+  user {
+    internalAcc {
+      balance
+      depositAddress
+      internalTxs(offset: $offset, limit: $limit) { id info { type amount createdAt } }
+    }
+  }
+}

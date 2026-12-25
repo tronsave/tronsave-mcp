@@ -1,0 +1,37 @@
+
+query GetUserAutoSetting {
+  user {
+    autoSettings {
+      permitOperations {
+        type
+        id
+        permissionName
+        operations
+      }
+      energy {
+        isActive
+        minPrice
+        minDelegateAmount
+        maintainUnDelegate
+        profitShare
+        minDelegateDurationSec
+        maxDelegateDurationSec
+        isAcceptExtended
+      }
+      bandwidth {
+        isActive
+        minPrice
+        minDelegateAmount
+        maintainUnDelegate
+        profitShare
+        minDelegateDurationSec
+        maxDelegateDurationSec
+        isAcceptExtended
+      }
+      reclaimOnlyTronSave
+      vote
+      withdrawVote
+      suggestSell
+    }
+  }
+}

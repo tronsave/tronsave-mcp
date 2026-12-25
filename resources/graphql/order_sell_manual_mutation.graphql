@@ -1,0 +1,11 @@
+
+mutation OrderSellManual($sellManualInput: OrderSellManualInput!) {
+  orders {
+    sell(sellManualInput: $sellManualInput) {
+      code
+      success
+      message
+      delegatedId
+    }
+  }
+}

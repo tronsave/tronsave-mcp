@@ -11,7 +11,7 @@ Connect any MCP-capable agent to TronSave to quote, buy and manage TRON **ENERGY
 |---|---|
 | Mainnet | `https://mcp.tronsave.io/mcp` |
 | Testnet (Nile) | `https://mcp.tronsave.io/testnet/mcp` |
-| Protocol | MCP Streamable HTTP, protocol versions `2024-11-05` … `2025-11-25` |
+| Protocol | MCP Streamable HTTP, protocol versions `2024-10-07` … `2025-11-25` (with `initialize`) and `2026-07-28` (without sessions) |
 | Tool reference | [docs/TOOLS.md](docs/TOOLS.md) (53 tools; every tool states its access level in `_meta["io.tronsave/auth"]`) |
 | Agent rules | [docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md) — also sent automatically in `initialize.instructions` and served as the resource `tronsave://guide/agent` |
 | Prompts | `buy_resource`, `account_overview` |
@@ -33,6 +33,7 @@ Connect any MCP-capable agent to TronSave to quote, buy and manage TRON **ENERGY
 Notes:
 
 - A tool login is bound to the MCP connection (`mcp-session-id`); the client resends that header automatically, so the agent never handles session ids. `tronsave_logout` or `DELETE /mcp` ends it.
+- Clients on MCP 2026-07-28 have no session: `tronsave_login` returns a `sessionId`, and later calls pass it as the `sessionId` argument.
 - Get an API key from the TronSave dashboard, or with `tronsave_generate_api_key` after a wallet login.
 - The agent can always call `tronsave_get_session_status` to see what is unlocked.
 - **Never** give private keys or seed phrases to an agent or to this server.
@@ -181,7 +182,7 @@ Session behaviour:
 | Protected resources | `/oauth/mcp`, `/oauth/testnet/mcp` (token required) · `/mcp`, `/testnet/mcp` (token optional) |
 | Resource metadata (RFC 9728) | `https://mcp.tronsave.io/.well-known/oauth-protected-resource/oauth/mcp` (one per resource path) |
 | Authorization server metadata (RFC 8414) | `https://mcp.tronsave.io/.well-known/oauth-authorization-server` |
-| Endpoints | `/authorize`, `/token`, `/register` (dynamic client registration, RFC 7591), `/revoke` |
+| Endpoints | `/authorize`, `/token`, `/register` (dynamic client registration, RFC 7591), `/revoke`. A client may use the HTTPS address of its metadata document as `client_id` instead of registering |
 | Flow | Authorization code + PKCE `S256` only; public clients (`token_endpoint_auth_method: none`) supported |
 | Scope | `tronsave` |
 | Tokens | Access 1 h (`tsv_at_…`), refresh 30 days (`tsv_rt_…`, rotated on every use). Wallet sign-ins end when the signature expires (24 h): the user signs in again |
@@ -201,10 +202,10 @@ const { message, timestamp } = (await callTool("tronsave_get_sign_message", {}))
 // 2) the USER's wallet signs it (TronLink: window.tronWeb.trx.signMessageV2)
 const signature = await tronWeb.trx.signMessageV2(message);
 // 3) log in
-await callTool("tronsave_login", { signature: `${signature}_${timestamp}` });
+await callTool("tronsave_login", { signature: `${signature}_${timestamp}`, walletAddress: tronWeb.defaultAddress.base58 });
 ```
 
-- Signing the plain decimal timestamp (`String(timestamp)`) is accepted too.
+- The wallet must sign exactly `message`. A signature over any other text, such as `String(timestamp)`, belongs to a random address. Pass `walletAddress` to `tronsave_login` to have that checked.
 - The signed timestamp must be younger than `SIGNATURE_MAX_AGE_SECONDS` (default 24 h) and not in the future; otherwise `SIGNATURE_EXPIRED`.
 - The wallet address is recovered from the signature; it is never taken from client input.
 - Static alternative: header `Authorization: Signature <sig>_<timestamp>` (expires with the timestamp, so prefer API keys for static configs).

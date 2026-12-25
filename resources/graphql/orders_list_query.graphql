@@ -1,0 +1,78 @@
+
+query OrdersList(
+  $offset: Int
+  $limit: Int
+  $isFulfilled: EOrderFulfillStatus
+  $resourceType: EResourceType
+  $sortFilterBy: [OrderSortInput]
+  $myAddress: TronAddress
+  $isOwner: Boolean
+  $isMatching: Boolean
+  $receivers: [TronAddress]
+  $fromId: String
+) {
+  orders(
+    offset: $offset
+    limit: $limit
+    isFulfilled: $isFulfilled
+    resourceType: $resourceType
+    sortFilterBy: $sortFilterBy
+    myAddress: $myAddress
+    isOwner: $isOwner
+    isMatching: $isMatching
+    receivers: $receivers
+    fromId: $fromId
+  ) {
+    ... on NormalOrder {
+      
+id
+requester { address }
+receiver { address }
+resourceType
+resourceAmount
+remainAmount
+durationSec
+isOwner
+isMatching
+apy
+unitPrice
+createdAt
+typeOrder
+
+    }
+    ... on FastOrder {
+      
+id
+requester { address }
+receiver { address }
+resourceType
+resourceAmount
+remainAmount
+durationSec
+isOwner
+isMatching
+apy
+unitPrice
+createdAt
+typeOrder
+
+    }
+    ... on ExtendOrder {
+      
+id
+requester { address }
+receiver { address }
+resourceType
+resourceAmount
+remainAmount
+durationSec
+isOwner
+isMatching
+apy
+unitPrice
+createdAt
+typeOrder
+
+    }
+  }
+}

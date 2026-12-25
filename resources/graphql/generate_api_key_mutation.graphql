@@ -1,0 +1,11 @@
+
+mutation GenerateApiKey {
+  users {
+    generateApiKey {
+      code
+      success
+      message
+      data
+    }
+  }
+}

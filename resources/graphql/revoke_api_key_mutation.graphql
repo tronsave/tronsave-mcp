@@ -1,0 +1,11 @@
+
+mutation RevokeApiKey {
+  users {
+    revokeApiKey {
+      code
+      success
+      message
+      data
+    }
+  }
+}

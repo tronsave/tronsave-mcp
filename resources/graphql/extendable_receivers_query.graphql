@@ -1,0 +1,12 @@
+
+query ExtendableReceivers($requester: TronAddress!, $resourceType: EResourceType) {
+  market {
+    extendableReceivers(requester: $requester, resourceType: $resourceType) {
+      address
+      expiredAt
+      resourceType
+      delegateCount
+      totalAmount
+    }
+  }
+}

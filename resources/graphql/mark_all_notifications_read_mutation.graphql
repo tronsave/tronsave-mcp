@@ -1,0 +1,4 @@
+
+mutation MarkAllNotificationsRead {
+  users { markAllNotificationsRead { code success message modifiedCount } }
+}

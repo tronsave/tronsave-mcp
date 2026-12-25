@@ -1,0 +1,26 @@
+
+query SellerStats($resourceType: EResourceType!, $timeFilterBy: ETimeUnitStats) {
+  user {
+    stats {
+      delegatedCount
+      delegatedCountForEnergy
+      delegatedCountForBandwidth
+      totalResourceDelegatedForEnergy
+      totalResourceDelegatedForBandwidth
+      totalTrxEarn
+      totalTrxEarnForEnergy
+      totalTrxEarnForBandwidth
+      avgPriceDelegatedForEnergy
+      avgPriceDelegatedForBandwidth
+      lastUpdatedAt
+    }
+    chartSellers(resourceType: $resourceType, timeFilterBy: $timeFilterBy) {
+      date
+      totalTrxEarn
+      autoDelegateResourceAmount
+      manualDelegateResourceAmount
+      exclusiveDelegateResourceAmount
+      extendDelegateResourceAmount
+    }
+  }
+}

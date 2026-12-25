@@ -1,32 +1,19 @@
-version: "3.7"
+# Self-hosting: builds the image from this checkout. Settings come from `.env`.
+name: tronsave-mcp
 services:
   tronsave-mcp:
-    container_name: tronsave-mcp
-    build:
-      context: .
-      dockerfile: Dockerfile
+    build: .
     env_file:
       - .env
     ports:
-      - "$MCP_PORT:$MCP_PORT"
-    networks:
-      - tronsave
-    restart: always
-    healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:'+(process.env.MCP_PORT||3000)+'/healthz',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
+      - "127.0.0.1:${MCP_PORT:-3000}:${MCP_PORT:-3000}"
+    restart: unless-stopped
+    stop_grace_period: 15s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 256
     logging:
-      driver: "json-file"
-      options:
-        max-size: "100m"
-    deploy:
-      resources:
-        limits:
-          memory: 1G
-networks:
-  tronsave:
-    driver: bridge
-    name: tronsave
+      driver: json-file
+      options: {max-size: "50m", max-file: "4"}

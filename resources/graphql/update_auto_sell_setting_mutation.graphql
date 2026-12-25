@@ -1,0 +1,19 @@
+
+mutation UpdateAutoSellSetting(
+  $paymentConfig: PaymentConfigInput
+  $poolSetting: PoolSettingInput
+  $addOnFeature: AddOnFeatureInput
+) {
+  users {
+    updateAutoSellSetting(
+      paymentConfig: $paymentConfig
+      poolSetting: $poolSetting
+      addOnFeature: $addOnFeature
+    ) {
+      code
+      success
+      message
+      data
+    }
+  }
+}

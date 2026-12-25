@@ -1,0 +1,25 @@
+
+mutation OrderCreate(
+  $orderInfo: OrderInfoInput!
+  $paymentMethod: PaymentMethodInput!
+  $options: OrderOptionsInput
+  $useCoupon: String
+  $smartMatching: SmartMatchingInput
+) {
+  orders {
+    create(
+      orderInfo: $orderInfo
+      paymentMethod: $paymentMethod
+      options: $options
+      useCoupon: $useCoupon
+      smartMatching: $smartMatching
+    ) {
+      code
+      success
+      message
+      data {
+        orderId
+      }
+    }
+  }
+}

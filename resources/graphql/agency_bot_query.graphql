@@ -1,0 +1,21 @@
+
+query AgencyBot($timeFilterBy: ETimeFilter) {
+  user {
+    botAgency {
+      botId
+      displayName
+      botUsername
+      address
+      status
+      reason
+      lastOrderAt
+      reward { totalRewards unpaidRewards }
+      statistics(timeFilterBy: $timeFilterBy) {
+        totalEnergyOrders
+        totalBandwidthOrders
+        totalEnergyResourceSell
+        totalBandwidthResourceSell
+      }
+    }
+  }
+}

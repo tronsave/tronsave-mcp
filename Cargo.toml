@@ -1,0 +1,62 @@
+[package]
+name = "tronsave-mcp"
+version = "1.7.2"
+edition = "2024"
+rust-version = "1.90"
+description = "Agent-native MCP server for TronSave: rent TRON ENERGY/BANDWIDTH and manage TronSave accounts over Streamable HTTP, with API-key or wallet-signature auth."
+license = "MIT"
+authors = ["TronSave"]
+repository = "https://github.com/tronsave/tronsave-mcp"
+homepage = "https://github.com/tronsave/tronsave-mcp#readme"
+keywords = ["mcp", "tron", "tronsave", "energy", "ai-agent"]
+publish = false
+default-run = "tronsave-mcp"
+
+[lib]
+name = "tronsave_mcp"
+path = "src/lib.rs"
+
+[[bin]]
+name = "tronsave-mcp"
+path = "src/main.rs"
+
+[dependencies]
+base64 = "0.23.1"
+brotli-decompressor = "6.4.2"
+bs58 = { version = "0.5.1", features = ["check"] }
+bytes = "1.12.2"
+flate2 = "1.1.11"
+getrandom = "0.4.4"
+http-body-util = "0.1.5"
+hyper = { version = "1.13.1", features = ["http1", "server", "client"] }
+hyper-rustls = { version = "0.27.11", default-features = false, features = ["http1", "aws-lc-rs", "webpki-tokio"] }
+hyper-util = { version = "0.1.22", features = ["client-legacy", "http1", "tokio", "server", "server-graceful", "service"] }
+k256 = { version = "0.14.0", features = ["ecdsa"] }
+mimalloc = "3.7.3"
+redis = { version = "1.8.5", default-features = false, features = ["tokio-rustls-comp", "tls-rustls-webpki-roots", "connection-manager"] }
+regex = "1.13.2"
+rustls = { version = "0.23.49", default-features = false, features = ["aws-lc-rs", "std"] }
+ryu-js = "1.0.4"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order", "raw_value"] }
+sha1 = "0.11.0"
+sha2 = "0.11.3"
+sha3 = "0.12.0"
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "net", "time", "io-std", "io-util", "signal", "sync", "macros"] }
+tokio-rustls = { version = "0.26.6", default-features = false }
+tokio-util = { version = "0.7.20", features = ["rt"] }
+url = "2.5.9"
+webpki-roots = "1.0.12"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+
+# Tests replay hundreds of requests; signatures and hashing are slow without optimization.
+[profile.dev]
+opt-level = 1
+
+[lints.rust]
+unsafe_code = "forbid"

@@ -1,0 +1,14 @@
+
+mutation BulkCreateInternal(
+  $orderInfo: OrderBulkCreateInternalInfoInput!
+  $paymentMethod: OrderBulkCreateInternalPaymentMethodInput!
+) {
+  orders {
+    bulkCreateInternal(orderInfo: $orderInfo, paymentMethod: $paymentMethod) {
+      code
+      success
+      message
+      data
+    }
+  }
+}

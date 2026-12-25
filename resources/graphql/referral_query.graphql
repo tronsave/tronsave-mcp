@@ -1,0 +1,17 @@
+
+query Referral($offset: Int, $limit: Int, $filterBy: EReferralStatus) {
+  user {
+    info {
+      userRefCode
+      sponsor
+      pendingRefCode
+      totalRef
+      totalPendingRef
+      totalRefBonus
+      remainRefBonus
+      rank
+      referralList(offset: $offset, limit: $limit, filterBy: $filterBy) { id address status }
+      refCommissionHistory(offset: $offset, limit: $limit) { netAmount botAmount normalAmount txid createdAt }
+    }
+  }
+}

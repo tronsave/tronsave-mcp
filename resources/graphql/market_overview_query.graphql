@@ -1,0 +1,14 @@
+
+query MarketOverview {
+  market {
+    resources {
+      totalAvailableEnergy
+      totalAvailableBandwidth
+      totalLimitEnergy
+      totalLimitBandwidth
+    }
+    totalPool
+    energyApy: apy(resourceType: ENERGY)
+    bandwidthApy: apy(resourceType: BANDWIDTH)
+  }
+}
